@@ -13,9 +13,16 @@ jobs:
       - name: Extrair projeto do zip
         shell: pwsh
         run: |
-          Expand-Archive -Path SonarClient_v25.zip -DestinationPath _x -Force
-          Get-ChildItem _x/SonarClient -Force | Copy-Item -Destination . -Recurse -Force
+          if (Test-Path SonarClient_v25.zip) {
+            Write-Host ("zip no repositorio: {0} bytes" -f (Get-Item SonarClient_v25.zip).Length)
+            python -m zipfile -e SonarClient_v25.zip _x
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+            Get-ChildItem _x/SonarClient -Force | Copy-Item -Destination . -Recurse -Force
+          }
           Get-ChildItem launcher, mod-1.8.9, mod-1.21.11 | Select-Object -First 3 | Out-Host
+      - name: Chaves de dono
+        shell: pwsh
+        run: if (Test-Path owners.json) { Copy-Item owners.json launcher/owners.json -Force }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
       - uses: actions/setup-java@v4
